@@ -3,145 +3,401 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>月別・年間報酬管理</title>
-<style>
-* { box-sizing: border-box; }
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#eef2ff">
+<title>お給料・年間収入管理</title>
 
-body {
-  font-family: sans-serif;
-  margin: 0;
-  padding: 14px;
-  background: #f5f6f8;
-  color: #222;
+<style>
+:root {
+  --main: #5367d9;
+  --main-light: #eef0ff;
+  --green: #159765;
+  --red: #dc5151;
+  --bg: #f4f6fb;
+  --text: #252a3a;
+  --muted: #858b9c;
+  --border: #e6e9f1;
 }
 
-.container { max-width: 760px; margin: auto; }
-h1 { font-size: 23px; }
-h2 { font-size: 18px; margin-top: 8px; }
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 16px;
+  padding-bottom: calc(30px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.container {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 5px 0 20px;
+}
+
+.app-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--main-light);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: 21px;
+  margin: 0;
+  font-weight: 750;
+}
+
+.header-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
 
 .panel {
   background: white;
-  border-radius: 12px;
-  padding: 15px;
+  border-radius: 16px;
+  padding: 17px;
   margin-bottom: 15px;
-  box-shadow: 0 2px 6px #0000000d;
+  box-shadow: 0 3px 12px rgba(35, 45, 90, .045);
+  min-width: 0;
 }
 
-input, button { font: inherit; }
+h2 {
+  font-size: 16px;
+  margin: 0 0 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-icon {
+  font-size: 19px;
+}
+
+label, .muted {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+input, button {
+  font: inherit;
+}
 
 input {
   min-width: 0;
   width: 100%;
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 7px;
+  padding: 11px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--text);
+  font-size: 15px;
+}
+
+input:focus {
+  outline: 2px solid rgba(83, 103, 217, .2);
+  border-color: var(--main);
 }
 
 button {
   border: 0;
-  border-radius: 7px;
-  padding: 10px 13px;
+  border-radius: 10px;
+  padding: 11px 14px;
   cursor: pointer;
-  background: #e8edf5;
+  background: #edf0f7;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  touch-action: manipulation;
 }
 
-.primary { background: #2563eb; color: white; }
-.delete { background: #fee2e2; color: #b91c1c; padding: 8px; }
+button:active {
+  transform: scale(.98);
+}
+
+.primary {
+  background: var(--main);
+  color: white;
+}
 
 .month-select {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.month-select input { max-width: 190px; }
-
-.category { margin-bottom: 20px; }
-
-.category-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+.month-select strong {
+  white-space: nowrap;
+  font-size: 14px;
 }
 
-.category-title input { font-weight: bold; }
-
-.entry {
-  display: grid;
-  grid-template-columns: 1.1fr 0.85fr 1.2fr 32px;
-  gap: 6px;
-  margin-bottom: 8px;
+.month-select input {
+  max-width: 210px;
 }
 
-.subtotal {
-  text-align: right;
-  font-weight: bold;
-  margin-top: 8px;
+.help {
+  margin: 9px 0 0;
+  line-height: 1.6;
 }
 
-.total {
-  font-size: 25px;
-  font-weight: bold;
-  text-align: right;
-  color: #2563eb;
+.limit-input {
+  margin: 8px 0 17px;
 }
 
-.annual-number {
-  font-size: 27px;
-  font-weight: bold;
-  margin: 8px 0;
+.annual-total {
+  font-size: clamp(27px, 7vw, 34px);
+  font-weight: 800;
+  letter-spacing: -.5px;
+  margin: 5px 0 15px;
+  overflow-wrap: anywhere;
 }
 
 .remaining {
-  font-size: 20px;
-  font-weight: bold;
-  color: #16834a;
+  font-size: clamp(20px, 5vw, 24px);
+  font-weight: 750;
+  color: var(--green);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
 }
 
-.over { color: #dc2626; }
+.remaining.over {
+  color: var(--red);
+}
 
 .progress {
-  height: 14px;
-  background: #e5e7eb;
+  width: 100%;
+  height: 13px;
+  background: #edf0f5;
   border-radius: 20px;
   overflow: hidden;
-  margin: 14px 0;
+  margin: 15px 0 8px;
 }
 
 .progress-fill {
   height: 100%;
   width: 0%;
-  background: #22a06b;
-  transition: width .2s;
+  background: var(--green);
+  border-radius: 20px;
+  transition: width .25s;
+}
+
+.progress-text {
+  text-align: right;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.category {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 17px;
+  margin-bottom: 17px;
+}
+
+.category:last-child {
+  border-bottom: 0;
+}
+
+.category-title {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.category-title input {
+  font-weight: 700;
+  background: #f8f9fc;
+}
+
+.entry-labels,
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, .82fr) minmax(0, 1fr) 34px;
+  gap: 6px;
+  align-items: center;
+}
+
+.entry-labels {
+  margin-bottom: 5px;
+  padding: 0 2px;
+}
+
+.entry-labels span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.entry {
+  margin-bottom: 8px;
+}
+
+.entry input {
+  padding: 10px 7px;
+  font-size: 13px;
+}
+
+.entry input[type="date"] {
+  font-size: 12px;
+  padding-left: 4px;
+  padding-right: 2px;
+}
+
+.delete {
+  background: #fff0f0;
+  color: var(--red);
+  width: 34px;
+  height: 38px;
+  padding: 0;
+  font-size: 17px;
+}
+
+.add-row {
+  background: var(--main-light);
+  color: var(--main);
+  margin-top: 4px;
+  padding: 9px 12px;
+}
+
+.subtotal {
+  text-align: right;
+  font-weight: 700;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.category-add {
+  width: 100%;
+  margin-top: 3px;
+  padding: 13px;
+}
+
+.month-total {
+  font-size: 27px;
+  font-weight: 800;
+  color: var(--main);
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .month-row {
   display: grid;
-  grid-template-columns: 1fr 1.2fr auto;
+  grid-template-columns: 55px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 11px 0;
-  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
 }
 
-.month-row:last-child { border-bottom: 0; }
-.month-row button { white-space: nowrap; }
-.muted { color: #777; font-size: 13px; }
+.month-row:last-child {
+  border-bottom: 0;
+}
 
-@media(max-width: 480px) {
-  body { padding: 10px; }
+.month-row strong {
+  font-size: 14px;
+}
+
+.month-amount {
+  text-align: right;
+  font-size: 14px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.month-row button {
+  padding: 8px 12px;
+  background: var(--main-light);
+  color: var(--main);
+  font-size: 12px;
+}
+
+.empty {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 8px 0;
+}
+
+.note {
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 12px 0 0;
+}
+
+@media (max-width: 420px) {
+  body {
+    padding: 10px;
+    padding-bottom: calc(25px + env(safe-area-inset-bottom));
+  }
+
+  .panel {
+    padding: 13px;
+    border-radius: 14px;
+  }
+
+  h1 {
+    font-size: 19px;
+  }
+
+  .entry-labels,
   .entry {
-    grid-template-columns: 1fr 0.8fr 1fr 30px;
+    grid-template-columns: minmax(0, 1fr) 102px minmax(0, 1fr) 30px;
     gap: 4px;
   }
+
   .entry input {
-    padding: 8px 4px;
     font-size: 12px;
+    padding: 10px 5px;
   }
-  .month-row { font-size: 13px; }
-  .month-row button { padding: 8px; }
+
+  .entry input[type="date"] {
+    font-size: 11px;
+  }
+
+  .delete {
+    width: 30px;
+  }
+
+  .month-select {
+    gap: 8px;
+  }
+
+  .month-select input {
+    max-width: none;
+  }
+}
+
+@media (max-width: 350px) {
+  .entry-labels,
+  .entry {
+    grid-template-columns: minmax(0, 1fr) 90px minmax(0, .9fr) 28px;
+    gap: 3px;
+  }
+
+  .entry input {
+    font-size: 11px;
+    padding: 9px 3px;
+  }
+
+  .delete {
+    width: 28px;
+  }
 }
 </style>
 </head>
@@ -149,31 +405,39 @@ button {
 <body>
 <div class="container">
 
-<h1>月別・年間報酬管理</h1>
+<header class="header">
+  <div class="app-icon">💰</div>
+  <div>
+    <h1>お給料・年間収入管理</h1>
+    <div class="header-sub">毎月の収入と年間目標をかんたん管理</div>
+  </div>
+</header>
 
-<div class="panel">
+<section class="panel">
   <div class="month-select">
-    <strong>対象月</strong>
+    <strong>📅 対象月</strong>
     <input type="month" id="month">
   </div>
-  <p class="muted">入力内容は月ごとに自動保存されます。</p>
-</div>
+  <p class="muted help">入力した内容は月ごとに自動保存されます。</p>
+</section>
 
-<div class="panel">
-  <h2>年間収入の管理</h2>
+<section class="panel">
+  <h2><span class="section-icon">🎯</span> 年間収入の管理</h2>
+
   <div class="muted" id="annualYear"></div>
 
-  <div class="muted">年間目標金額（円）</div>
+  <label for="annualLimitInput">年間目標金額（円）</label>
   <input
+    class="limit-input"
     type="number"
     id="annualLimitInput"
     min="1"
     step="10000"
-    style="margin:8px 0 16px;"
+    inputmode="numeric"
   >
 
   <div class="muted">1月〜12月の年間累計</div>
-  <div class="annual-number" id="annualTotal">0円</div>
+  <div class="annual-total" id="annualTotal">0円</div>
 
   <div class="muted">目標金額までの残り</div>
   <div class="remaining" id="remaining">1,250,000円</div>
@@ -181,36 +445,36 @@ button {
   <div class="progress">
     <div class="progress-fill" id="progressFill"></div>
   </div>
+  <div class="progress-text" id="progressText">年間目標の0%</div>
 
-  <div class="muted" id="progressText">年間目標の0%</div>
-
-  <p class="muted">
-    ※目標金額は自由に変更できます。
-    扶養の判定基準を保証するものではありません。
+  <p class="note">
+    ※目標金額は自由に変更できます。ここでの金額は管理用の目安です。
+    税金や社会保険の扶養判定を保証するものではありません。
   </p>
-</div>
+</section>
 
-<div class="panel">
+<section class="panel">
+  <h2><span class="section-icon">📝</span> 月ごとの収入入力</h2>
   <div id="categories"></div>
-  <button class="primary" onclick="addCategory()">
+  <button class="primary category-add" onclick="addCategory()">
     ＋ カテゴリーを追加
   </button>
-</div>
+</section>
 
-<div class="panel">
-  <h2>今月の合計</h2>
-  <div class="total" id="grandTotal">0円</div>
-</div>
+<section class="panel">
+  <h2><span class="section-icon">💵</span> 今月の合計</h2>
+  <div class="month-total" id="grandTotal">0円</div>
+</section>
 
-<div class="panel">
-  <h2>年間の月別一覧</h2>
+<section class="panel">
+  <h2><span class="section-icon">📊</span> 年間の月別一覧</h2>
   <div id="annualList"></div>
-</div>
+</section>
 
-<div class="panel">
-  <h2>保存した月の一覧</h2>
+<section class="panel">
+  <h2><span class="section-icon">🗂️</span> 保存した月の一覧</h2>
   <div id="history"></div>
-</div>
+</section>
 
 </div>
 
@@ -224,6 +488,7 @@ let data = null;
 
 function getAnnualLimit() {
   const saved = localStorage.getItem(LIMIT_KEY);
+
   if (saved === null) return DEFAULT_ANNUAL_LIMIT;
 
   const value = Number(saved);
@@ -285,8 +550,7 @@ function getMonthTotal(month) {
 
     return categories.reduce((sum, category) => {
       return sum + (category.rows || []).reduce(
-        (rowSum, row) =>
-          rowSum + (Number(row.amount) || 0),
+        (rowSum, row) => rowSum + (Number(row.amount) || 0),
         0
       );
     }, 0);
@@ -318,12 +582,23 @@ function loadMonth(month) {
   if (saved) {
     try {
       data = JSON.parse(saved);
+
       if (!Array.isArray(data.categories)) {
         data.categories = [];
       }
+
       if (!Array.isArray(data.extraCategories)) {
         data.extraCategories = [];
       }
+
+      data.categories.forEach(category => {
+        if (!Array.isArray(category.rows)) category.rows = [];
+      });
+
+      data.extraCategories.forEach(category => {
+        if (!Array.isArray(category.rows)) category.rows = [];
+      });
+
     } catch {
       data = newData();
     }
@@ -343,7 +618,7 @@ function render() {
 
 function renderCategories() {
   const root = document.getElementById("categories");
-  root.innerHTML = "";
+  root.replaceChildren();
 
   getAllCategories().forEach((category, categoryIndex) => {
     const isExtra =
@@ -358,6 +633,7 @@ function renderCategories() {
     const nameInput = document.createElement("input");
     nameInput.value = category.name;
     nameInput.placeholder = "カテゴリー名";
+    nameInput.setAttribute("aria-label", "カテゴリー名");
 
     nameInput.addEventListener("change", () => {
       category.name = nameInput.value || "その他";
@@ -369,10 +645,11 @@ function renderCategories() {
     if (isExtra) {
       const removeCategory = document.createElement("button");
       removeCategory.className = "delete";
-      removeCategory.textContent = "削除";
+      removeCategory.textContent = "🗑";
+      removeCategory.setAttribute("aria-label", "カテゴリー削除");
 
       removeCategory.onclick = () => {
-        if (confirm("このカテゴリーを削除しますか？")) {
+        if (confirm("このカテゴリーと入力内容を削除しますか？")) {
           data.extraCategories.splice(
             categoryIndex - data.categories.length,
             1
@@ -387,13 +664,25 @@ function renderCategories() {
 
     section.appendChild(title);
 
+    const labels = document.createElement("div");
+    labels.className = "entry-labels";
+
+    ["内容・クラス名", "日付", "金額（円）", ""].forEach(text => {
+      const span = document.createElement("span");
+      span.textContent = text;
+      labels.appendChild(span);
+    });
+
+    section.appendChild(labels);
+
     category.rows.forEach((row, rowIndex) => {
       const entry = document.createElement("div");
       entry.className = "entry";
 
       const content = document.createElement("input");
-      content.placeholder = "内容・クラス名";
+      content.placeholder = "内容";
       content.value = row.content || "";
+      content.setAttribute("aria-label", "内容・クラス名");
 
       content.addEventListener("input", () => {
         row.content = content.value;
@@ -403,6 +692,7 @@ function renderCategories() {
       const date = document.createElement("input");
       date.type = "date";
       date.value = row.date || "";
+      date.setAttribute("aria-label", "日付");
 
       date.addEventListener("change", () => {
         row.date = date.value;
@@ -414,6 +704,7 @@ function renderCategories() {
       amount.inputMode = "decimal";
       amount.placeholder = "金額";
       amount.value = row.amount ?? "";
+      amount.setAttribute("aria-label", "金額");
 
       amount.addEventListener("input", () => {
         row.amount = amount.value;
@@ -423,6 +714,7 @@ function renderCategories() {
       const remove = document.createElement("button");
       remove.className = "delete";
       remove.textContent = "×";
+      remove.setAttribute("aria-label", "入力行を削除");
 
       remove.onclick = () => {
         category.rows.splice(rowIndex, 1);
@@ -435,6 +727,7 @@ function renderCategories() {
     });
 
     const add = document.createElement("button");
+    add.className = "add-row";
     add.textContent = "＋ 行を追加";
 
     add.onclick = () => {
@@ -504,7 +797,7 @@ function renderAnnual() {
     Math.min(percentage, 100) + "%";
 
   document.getElementById("progressFill").style.background =
-    remaining < 0 ? "#dc2626" : "#22a06b";
+    remaining < 0 ? "#dc5151" : "#159765";
 
   document.getElementById("progressText").textContent =
     "年間目標の" + percentage.toFixed(1) + "%";
@@ -514,7 +807,7 @@ function renderAnnual() {
 
 function renderAnnualList(year) {
   const root = document.getElementById("annualList");
-  root.innerHTML = "";
+  root.replaceChildren();
 
   for (let month = 1; month <= 12; month++) {
     const key =
@@ -529,6 +822,7 @@ function renderAnnualList(year) {
     label.textContent = month + "月";
 
     const amount = document.createElement("span");
+    amount.className = "month-amount";
     amount.textContent = yen(total);
 
     const open = document.createElement("button");
@@ -547,16 +841,20 @@ function renderAnnualList(year) {
 
 function renderHistory() {
   const root = document.getElementById("history");
-  root.innerHTML = "";
+  root.replaceChildren();
 
   const months = Object.keys(localStorage)
     .filter(key => key.startsWith(STORAGE_PREFIX))
     .map(key => key.slice(STORAGE_PREFIX.length))
+    .filter(key => /^\d{4}-\d{2}$/.test(key))
     .sort()
     .reverse();
 
   if (months.length === 0) {
-    root.textContent = "まだ記録がありません。";
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "まだ記録がありません。";
+    root.appendChild(empty);
     return;
   }
 
@@ -568,6 +866,7 @@ function renderHistory() {
     label.textContent = month.replace("-", "年") + "月";
 
     const amount = document.createElement("span");
+    amount.className = "month-amount";
     amount.textContent = yen(getMonthTotal(month));
 
     const open = document.createElement("button");
